@@ -8,8 +8,8 @@ const server = http.createServer(app);
 const io = new Server(server, {
   cors: {
     origin: "*",
-    methods: ["GET", "POST"],
-  },
+    methods: ["GET", "POST"]
+  }
 });
 
 // Create public directory structure
@@ -27,13 +27,13 @@ io.on("connection", (socket) => {
   // Set nickname
   socket.on("set nickname", (nickname) => {
     users[socket.id] = nickname;
-
+    
     // Emit updated user list to all clients
     io.emit("user list", Object.values(users));
-
+    
     // Notify other users that someone joined
     socket.broadcast.emit("user joined", { nickname });
-
+    
     console.log(`${nickname} joined the chat`);
   });
 
@@ -42,12 +42,12 @@ io.on("connection", (socket) => {
     const nickname = users[socket.id];
     if (nickname) {
       // Broadcast message to all other users (sender gets it immediately in UI)
-      socket.broadcast.emit("chat message", {
-        message,
+      socket.broadcast.emit("chat message", { 
+        message, 
         sender: nickname,
-        timestamp: new Date().toISOString(),
+        timestamp: new Date().toISOString()
       });
-
+      
       console.log(`${nickname}: ${message}`);
     }
   });
@@ -66,18 +66,18 @@ io.on("connection", (socket) => {
     if (nickname) {
       // Notify other users that someone left
       socket.broadcast.emit("user left", { nickname });
-
+      
       // Remove user and update user list
       delete users[socket.id];
       io.emit("user list", Object.values(users));
-
+      
       console.log(`${nickname} left the chat`);
     }
     console.log(`User disconnected: ${socket.id}`);
   });
 });
 
-const PORT = process.env.PORT || 7000;
-server.listen(PORT, "0.0.0.0", () => {
-  console.log(`WhatsApp Chat Server listening at http://localhost:${PORT}`);
+const PORT = process.env.PORT || 3000;
+server.listen(PORT, '0.0.0.0', () => {
+  console.log(`WhatsApp Chat Server listening on port ${PORT}`);
 });
